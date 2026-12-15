@@ -19,7 +19,7 @@ Evidence used: the sources of those versions in `node_modules`, the [React Navig
 Why:
 
 - `loom` copies source the user is meant to change (ADR 0003). A shipped screenshot is stale as soon as the user edits a token or a component, and `loom add` would have to copy two images per item. A live render cannot drift.
-- The live thumbnail lays the section out at 360 pt, measures its height, and scales it down until it fits the frame both ways, centered, so nothing is cropped. The scale uses `translate` and `scale` only: with `transformOrigin: 'left top'` in `StyleSheet.create` the content landed off center in the light theme of the first device run (cause not confirmed).
+- The live thumbnail lays the section out at the demo screen's content width, so the shared transition only scales it and nothing wraps differently, measures its height, and scales it down until it fits the frame both ways, centered, so nothing is cropped. The scale uses `translate` and `scale` only: with `transformOrigin: 'left top'` in `StyleSheet.create` the content landed off center in the light theme of the first device run (cause not confirmed).
 - The card uses the screen background with a hairline border, not the raised `Card` surface, so each thumbnail looks as it does on its demo screen.
 - `Input` and `Switch` need no special case: `pointerEvents: 'none'` on the frame blocks focus and toggles, and each thumbnail keeps its own state. The frame sets `accessibilityElementsHidden` and `importantForAccessibility="no-hide-descendants"`, so a screen reader stops only on the card link.
 - LegendList does not recycle items unless `recycleItems` is set, so a thumbnail's state never moves to another demo.

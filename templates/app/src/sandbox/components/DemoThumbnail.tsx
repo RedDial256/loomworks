@@ -8,13 +8,13 @@ import { sharedTagFor } from '../sandbox.transition';
 
 import type { DemoThumbnailProps } from './DemoThumbnail.types';
 import {
+  demoContentWidth,
   fitThumbnail,
   THUMBNAIL_HEIGHT,
-  THUMBNAIL_LAYOUT_WIDTH,
 } from './DemoThumbnail.utils';
 
 /**
- * Live render of the demo's first section, laid out at a phone width and
+ * Live render of the demo's first section, laid out at the demo screen's width and
  * scaled down until it fits the frame, centered. It is decoration: no touches
  * and hidden from screen readers (the card is the link).
  *
@@ -23,7 +23,7 @@ import {
  */
 export const DemoThumbnail: FC<DemoThumbnailProps> = ({ demo, width }) => {
   const [contentHeight, setContentHeight] = useState(0);
-  const { theme } = useUnistyles();
+  const { theme, rt } = useUnistyles();
 
   const measure = useCallback(
     (event: LayoutChangeEvent) =>
@@ -32,10 +32,21 @@ export const DemoThumbnail: FC<DemoThumbnailProps> = ({ demo, width }) => {
   );
 
   const frame = { width, height: THUMBNAIL_HEIGHT };
+  const layoutWidth = demoContentWidth(
+    rt.screen.width,
+    rt.insets,
+    theme.spacing.xl
+  );
   // Hidden until measured, so the first frame does not flash unscaled.
   const canvas = {
+    width: layoutWidth,
     opacity: contentHeight > 0 ? 1 : 0,
-    transform: fitThumbnail(width, contentHeight, theme.spacing.md),
+    transform: fitThumbnail(
+      width,
+      layoutWidth,
+      contentHeight,
+      theme.spacing.md
+    ),
   };
   return (
     <View
@@ -58,6 +69,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     left: 0,
-    width: THUMBNAIL_LAYOUT_WIDTH,
   },
 });
