@@ -12,8 +12,6 @@ import { CARD_TRANSITION } from '../sandbox.transition';
 import type { DemoCardProps } from './DemoCard.types';
 import { DemoThumbnail } from './DemoThumbnail';
 
-const LINK_A11Y = { role: 'link' } as const;
-
 const pressedStyle = ({ pressed }: { pressed: boolean }) =>
   pressed && styles.pressed;
 
@@ -23,18 +21,20 @@ const pressedStyle = ({ pressed }: { pressed: boolean }) =>
  */
 export const DemoCard: FC<DemoCardProps> = ({ demo, width }) => {
   const href = { pathname: '/sandbox/[id]', params: { id: demo.id } } as const;
+  const size = { width };
+  // VoiceOver otherwise reads the text inside the hidden thumbnail too.
+  const a11y = { role: 'link', label: demo.title } as const;
   const thumbnail = <DemoThumbnail demo={demo} width={width} />;
-  // Outside iOS 18+ `Link.AppleZoom` renders its child as is.
+  // Outside iOS 18+ `Link.AppleZoom` renders its child as is (ADR 0006).
   const source =
     CARD_TRANSITION === 'zoom' ? (
       <Link.AppleZoom>{thumbnail}</Link.AppleZoom>
     ) : (
       thumbnail
     );
-  const size = { width };
   return (
     <Link asChild href={href}>
-      <Pressable a11y={LINK_A11Y} style={pressedStyle}>
+      <Pressable a11y={a11y} style={pressedStyle}>
         <Box style={[styles.card, size]}>
           {source}
           <Text variant="label" style={styles.title}>

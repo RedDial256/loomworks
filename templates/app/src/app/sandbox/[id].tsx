@@ -2,7 +2,6 @@ import type { FC } from 'react';
 import { ScrollView } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
-import Animated from 'react-native-reanimated';
 import { StyleSheet } from 'react-native-unistyles';
 
 import { Box } from '@/components/box/Box';
@@ -33,9 +32,7 @@ const DemoScreen: FC = () => {
       contentContainerStyle={styles.content}>
       <Stack.Screen options={options} />
       {first ? (
-        <Animated.View sharedTransitionTag={sharedTagFor(demo.id)}>
-          <DemoSectionView section={first} />
-        </Animated.View>
+        <DemoSectionView section={first} sharedTag={sharedTagFor(demo.id)} />
       ) : null}
       {rest.map((section) => (
         <DemoSectionView key={section.title} section={section} />
@@ -46,7 +43,13 @@ const DemoScreen: FC = () => {
 
 export default DemoScreen;
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create((theme, rt) => ({
   screen: { flex: 1, backgroundColor: theme.colors.background },
-  content: { padding: theme.spacing.xl, gap: theme.spacing['3xl'] },
+  // A vertical scroll view does not inset its content by the side safe areas.
+  content: {
+    padding: theme.spacing.xl,
+    paddingLeft: theme.spacing.xl + rt.insets.left,
+    paddingRight: theme.spacing.xl + rt.insets.right,
+    gap: theme.spacing['3xl'],
+  },
 }));

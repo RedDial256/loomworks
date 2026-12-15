@@ -1,14 +1,12 @@
 /**
- * Card to demo transition, a T34 spike switch (ADR 0006).
+ * Card to demo transition, while ADR 0006 re-checks it on Reanimated 4.8.
+ * - `shared`: Reanimated shared element transition; stable and on by default
+ *   from 4.8, inside the `SharedTransitionBoundary` of each sandbox screen.
  * - `zoom`: Expo Router's Apple zoom; iOS 18+ only, a plain push elsewhere.
- * - `shared`: Reanimated shared element transition; needs
- *   `reanimated.staticFeatureFlags.ENABLE_SHARED_ELEMENT_TRANSITIONS` in
- *   package.json and a native rebuild, a plain push without it.
- * - `none`: a plain push.
  */
-export type CardTransition = 'none' | 'shared' | 'zoom';
+export type CardTransition = 'shared' | 'zoom';
 
-export const CARD_TRANSITION = 'zoom' as CardTransition;
+export const CARD_TRANSITION = 'shared' as CardTransition;
 
 /** Tag shared by a card thumbnail and its demo's first section. */
 export const sharedTagFor = (id: string) =>
