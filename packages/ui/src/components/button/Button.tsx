@@ -178,7 +178,7 @@ export const Button: FC<ButtonProps> = ({
     const progress = feedback.get();
     if (fades) return { opacity: 1 - progress * (1 - PRESSED_OPACITY) };
     return { transform: [{ scale: 1 - progress * (1 - PRESSED_SCALE) }] };
-  }, [fades]);
+  });
 
   if (loading) {
     return (
