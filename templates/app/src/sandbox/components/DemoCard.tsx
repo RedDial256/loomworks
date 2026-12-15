@@ -12,8 +12,6 @@ import { CARD_TRANSITION } from '../sandbox.transition';
 import type { DemoCardProps } from './DemoCard.types';
 import { DemoThumbnail } from './DemoThumbnail';
 
-// Only the pressed feedback goes through the Pressable: on web Unistyles does
-// not map a style function on it (ADR 0005), so the card look stays on the Box.
 const pressedStyle = ({ pressed }: { pressed: boolean }) =>
   pressed && styles.pressed;
 
