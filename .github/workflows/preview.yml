@@ -41,7 +41,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          check-latest: true
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - uses: expo/expo-github-action@v8
@@ -119,7 +118,7 @@ jobs:
       - if: steps.find.outputs.id != ''
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: pnpm
       - if: steps.find.outputs.id != ''
         run: pnpm install --frozen-lockfile
@@ -153,7 +152,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          check-latest: true
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - uses: expo/expo-github-action@v8
