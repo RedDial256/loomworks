@@ -2,7 +2,7 @@ import { type FC, useCallback, useState } from 'react';
 import { type LayoutChangeEvent, View } from 'react-native';
 
 import Animated from 'react-native-reanimated';
-import { StyleSheet } from 'react-native-unistyles';
+import { StyleSheet, useUnistyles } from 'react-native-unistyles';
 
 import { sharedTagFor } from '../sandbox.transition';
 
@@ -17,9 +17,13 @@ import {
  * Live render of the demo's first section, laid out at a phone width and
  * scaled down until it fits the frame, centered. It is decoration: no touches
  * and hidden from screen readers (the card is the link).
+ *
+ * The scaled canvas, not the frame, is the shared view: the transition then
+ * animates its scale to the demo screen's, so the content grows with it.
  */
 export const DemoThumbnail: FC<DemoThumbnailProps> = ({ demo, width }) => {
   const [contentHeight, setContentHeight] = useState(0);
+  const { theme } = useUnistyles();
 
   const measure = useCallback(
     (event: LayoutChangeEvent) =>
@@ -31,28 +35,29 @@ export const DemoThumbnail: FC<DemoThumbnailProps> = ({ demo, width }) => {
   // Hidden until measured, so the first frame does not flash unscaled.
   const canvas = {
     opacity: contentHeight > 0 ? 1 : 0,
-    transform: fitThumbnail(width, contentHeight),
+    transform: fitThumbnail(width, contentHeight, theme.spacing.md),
   };
   return (
-    <Animated.View
+    <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      sharedTransitionTag={sharedTagFor(demo.id)}
       style={[styles.frame, frame]}>
-      <View onLayout={measure} style={[styles.canvas, canvas]}>
+      <Animated.View
+        onLayout={measure}
+        sharedTransitionTag={sharedTagFor(demo.id)}
+        style={[styles.canvas, canvas]}>
         {demo.sections[0]?.content}
-      </View>
-    </Animated.View>
+      </Animated.View>
+    </View>
   );
 };
 
-const styles = StyleSheet.create((theme) => ({
+const styles = StyleSheet.create({
   frame: { overflow: 'hidden', pointerEvents: 'none' },
   canvas: {
     position: 'absolute',
     top: 0,
     left: 0,
     width: THUMBNAIL_LAYOUT_WIDTH,
-    padding: theme.spacing.md,
   },
-}));
+});

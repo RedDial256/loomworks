@@ -6,15 +6,19 @@ export const THUMBNAIL_HEIGHT = 112;
 
 /**
  * Transform that scales content `THUMBNAIL_LAYOUT_WIDTH` by `contentHeight`
- * until it fits a `width` by `THUMBNAIL_HEIGHT` frame, centered. React Native
- * scales around the view's center, so the translation moves it back; this
- * avoids `transformOrigin`.
+ * until it fits a `width` by `THUMBNAIL_HEIGHT` frame less `inset` on each
+ * side, centered. React Native scales around the view's center, so the
+ * translation moves it back; this avoids `transformOrigin`.
  */
-export const fitThumbnail = (width: number, contentHeight: number) => {
+export const fitThumbnail = (
+  width: number,
+  contentHeight: number,
+  inset: number
+) => {
   const height = Math.max(contentHeight, 1);
   const scale = Math.min(
-    width / THUMBNAIL_LAYOUT_WIDTH,
-    THUMBNAIL_HEIGHT / height,
+    (width - 2 * inset) / THUMBNAIL_LAYOUT_WIDTH,
+    (THUMBNAIL_HEIGHT - 2 * inset) / height,
     1
   );
   // Where the scaled content's top left corner should land.

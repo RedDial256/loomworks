@@ -2,7 +2,6 @@ import type { FC } from 'react';
 import { ScrollView } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 
-import Animated from 'react-native-reanimated';
 import { StyleSheet } from 'react-native-unistyles';
 
 import { Box } from '@/components/box/Box';
@@ -33,9 +32,7 @@ const DemoScreen: FC = () => {
       contentContainerStyle={styles.content}>
       <Stack.Screen options={options} />
       {first ? (
-        <Animated.View sharedTransitionTag={sharedTagFor(demo.id)}>
-          <DemoSectionView section={first} />
-        </Animated.View>
+        <DemoSectionView section={first} sharedTag={sharedTagFor(demo.id)} />
       ) : null}
       {rest.map((section) => (
         <DemoSectionView key={section.title} section={section} />
