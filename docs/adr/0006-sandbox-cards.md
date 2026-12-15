@@ -1,11 +1,11 @@
 # ADR 0006: Sandbox cards with live thumbnails
 
-- Status: Accepted (2026-11-10), from an iOS run of the prototype; the Android columns are still pending.
+- Status: Accepted (2026-11-10), from an iOS run of the prototype; the Android columns are still pending. The card to demo transition is reopened on Reanimated 4.8 (2026-12-15), pending a device run.
 - Issues: #70 (T34 spike); relates to #69 (T33), #73 (T36)
 
 ## Findings
 
-Stack: Expo SDK 58, React Native 0.88.1, Expo Router 58.0.28, Reanimated 4.7.1, React Native Screens 4.30, LegendList 3.7.1.
+Stack: Expo SDK 58, React Native 0.88.1, Expo Router 58.0.28, Reanimated 4.7.1 (4.8.1 with Worklets 0.14.1 for the transition re-check), React Native Screens 4.30, LegendList 3.7.1.
 
 Evidence used: the sources of those versions in `node_modules`, the [React Navigation shared element guide](https://reactnavigation.org/docs/shared-element-transitions/), and the prototype in `templates/app` passing `tsc`, ESLint and `expo export` for iOS and Android. The iOS columns come from a run on iOS 26 (2026-11-10).
 
@@ -29,7 +29,8 @@ Why:
 | Option | Requirement | When unavailable | iOS | Android |
 |---|---|---|---|---|
 | Expo Router `Link.AppleZoom` | Native stack, iOS 18+ | `isZoomTransitionEnabled()` is `EXPO_OS === 'ios'`; elsewhere it renders its child through `Slot` and the push is plain | Works: the card zooms into the demo and back | Plain push by design |
-| Reanimated `sharedTransitionTag` | Native stack; static flag `ENABLE_SHARED_ELEMENT_TRANSITIONS` in the app's `package.json` (`reanimated.staticFeatureFlags`), read at native build time by `reanimated_utils.rb` and `build.gradle.kts` | Flag off (the default in `staticFlags.json`): `_configureSharedTransition` returns early and the push is plain, with no warning | Plain push even with the flag set and the tags on both screens; not pursued | Not tried |
+| Reanimated `sharedTransitionTag`, 4.7 | Native stack; static flag `ENABLE_SHARED_ELEMENT_TRANSITIONS` in the app's `package.json` (`reanimated.staticFeatureFlags`), read at native build time by `reanimated_utils.rb` and `build.gradle.kts` | Flag off (the default in `staticFlags.json`): `_configureSharedTransition` returns early and the push is plain, with no warning | Plain push with the flag set and the tags on both screens, but without a `SharedTransitionBoundary`, which 4.7.1 already exports | Not tried |
+| Reanimated `sharedTransitionTag`, 4.8 | Native stack; each screen inside a `SharedTransitionBoundary` whose `isActive` is the screen's focus, set for every screen through the stack's `screenLayout`; Worklets 0.14 and React Native 0.87 to 0.89, so ahead of Expo 58's pinned pair; React Native Screens 4.28+ on Android | On web, and when reduced motion applies to either view, the boundary renders only its children and the push is plain | Pending | Pending |
 
 Why:
 
@@ -37,6 +38,7 @@ Why:
 - The flag is a native build setting, so turning it on means a rebuild, and every weaver app would inherit an experimental flag. It also cannot be combined with `USE_LEGACY_LAYOUT_ANIMATIONS_PROXY`.
 - Neither option runs in a drawer or bottom tabs navigator, which is one reason for the native stack below.
 - Expo announced cross-platform shared element transitions for Expo Router; nothing for this ships in 58.0.28 (not verified beyond the announcement).
+- Reanimated 4.8 ([release notes](https://newreleases.io/project/npm/react-native-reanimated/release/4.8.0), [docs](https://docs.swmansion.com/react-native-reanimated/docs/shared-element-transitions/overview)) makes shared element transitions stable and on by default, moves the shared view itself instead of a copy, and documents a `SharedTransitionBoundary` per screen. 4.7.1 already exports the boundary, and the 4.7 prototype had none, which is the likely reason for its plain push (not verified). Its documented limits: a view in the native header is outside the boundary, and on iOS a view moving to a new screen can first land too high, as the header size arrives late. React Navigation core 7.16+ is needed for the Android back transition; Expo Router 58 bundles its own copy of React Navigation, whose version was not checked.
 
 ## Decision
 
@@ -57,4 +59,4 @@ Why:
 
 ## Implementation
 
-`templates/app/src/sandbox`: `SandboxGrid.tsx`, `components/DemoCard.tsx`, `components/DemoThumbnail.tsx`, `components/GridHeader.tsx`. The spike's `CARD_TRANSITION` switch is gone; only the zoom remains.
+`templates/app/src/sandbox`: `SandboxGrid.tsx`, `components/DemoCard.tsx`, `components/DemoThumbnail.tsx`, `components/GridHeader.tsx`, `components/ScreenBoundary.tsx`. While the transition is re-checked, `CARD_TRANSITION` in `sandbox.transition.ts` picks `shared` or `zoom`; the run decides which one stays.

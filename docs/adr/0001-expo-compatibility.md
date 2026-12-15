@@ -16,6 +16,7 @@ What `loom init` sets up, and why:
 - Entry file: `package.json` `"main": "index.ts"`, with `import 'expo-router/entry'; import './unistyles';`.
 - `app.json` plugins: `expo-router`, `@react-native-async-storage/expo-with-async-storage` (adds the Android local Maven repo AsyncStorage 3 needs).
 - `expo.install.exclude`: `@react-native-async-storage/async-storage`. Expo pins AsyncStorage 2.2.0 and loom needs 3.x, so without it `expo install --check` and `expo-doctor` flag it. Gesture Handler 3 is in Expo 58's validated set and needs no exclude.
+- The template also excludes `react-native-reanimated` and `react-native-worklets`: it runs Reanimated 4.8 with Worklets 0.14 (React Native 0.87 to 0.89), ahead of Expo 58's 4.7.1 and 0.13.0, for the shared element transitions that 4.8 made stable ([ADR 0006](0006-sandbox-cards.md)). `loom add` installs them with `expo install` only when the project does not declare them, so a project outside weaver keeps Expo's pair, which the kit also supports.
 - Root layout wrapped in `GestureHandlerRootView` (left to the user).
 - Development build only: Unistyles 3 needs the New Architecture and native code, so Expo Go does not work.
 
